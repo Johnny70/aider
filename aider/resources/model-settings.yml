@@ -557,6 +557,20 @@
   editor_model_name: openrouter/deepseek/deepseek-chat
   editor_edit_format: editor-diff
 
+- name: openrouter/deepseek/deepseek-r1-0528
+  edit_format: diff
+  weak_model_name: openrouter/deepseek/deepseek-chat
+  use_repo_map: true
+  examples_as_sys_msg: true
+  extra_params:
+    max_tokens: 65536
+    include_reasoning: true
+  caches_by_default: true
+  use_temperature: false
+  reasoning_tag: think
+  editor_model_name: openrouter/deepseek/deepseek-chat
+  editor_edit_format: editor-diff
+
 - name: openrouter/deepseek/deepseek-r1:free
   edit_format: diff
   weak_model_name: openrouter/deepseek/deepseek-r1:free
@@ -588,6 +602,19 @@
     max_tokens: 64000
   caches_by_default: true
   use_temperature: false
+  editor_model_name: deepseek/deepseek-chat
+  editor_edit_format: editor-diff
+
+- name: deepseek/deepseek-r1-0528
+  edit_format: diff
+  weak_model_name: deepseek/deepseek-chat
+  use_repo_map: true
+  examples_as_sys_msg: true
+  extra_params:
+    max_tokens: 64000
+  caches_by_default: true
+  use_temperature: false
+  reasoning_tag: think
   editor_model_name: deepseek/deepseek-chat
   editor_edit_format: editor-diff
 
@@ -818,6 +845,31 @@
   reasoning_tag: think
   extra_params:
       max_tokens: 160000
+
+- name: fireworks_ai/accounts/fireworks/models/deepseek-r1-0528
+  edit_format: diff
+  weak_model_name: fireworks_ai/accounts/fireworks/models/deepseek-v3
+  use_repo_map: true
+  use_temperature: false
+  streaming: true
+  editor_model_name: fireworks_ai/accounts/fireworks/models/deepseek-v3
+  editor_edit_format: editor-diff
+  reasoning_tag: think
+  extra_params:
+      max_tokens: 65536
+
+- name: deepinfra/deepseek-ai/DeepSeek-R1-0528
+  edit_format: diff
+  weak_model_name: deepinfra/deepseek-ai/DeepSeek-V3-0324
+  use_repo_map: true
+  use_temperature: false
+  streaming: true
+  examples_as_sys_msg: true
+  editor_model_name: deepinfra/deepseek-ai/DeepSeek-V3-0324
+  editor_edit_format: editor-diff
+  reasoning_tag: think
+  extra_params:
+      max_tokens: 65536
 
 - name: fireworks_ai/accounts/fireworks/models/deepseek-v3
   edit_format: diff

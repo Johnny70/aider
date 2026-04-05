@@ -102,6 +102,8 @@ MODEL_ALIASES = {
     "flash-lite": "gemini/gemini-2.5-flash-lite",
     "quasar": "openrouter/openrouter/quasar-alpha",
     "r1": "deepseek/deepseek-reasoner",
+    "r1-0528": "deepseek/deepseek-r1-0528",
+    "r1-0528-deepinfra": "deepinfra/deepseek-ai/DeepSeek-R1-0528",
     "gemini-2.5-pro": "gemini/gemini-2.5-pro",
     "gemini-3-pro-preview": "gemini/gemini-3-pro-preview",
     "gemini": "gemini/gemini-3-pro-preview",
@@ -153,11 +155,49 @@ class ModelInfoManager:
     )
     CACHE_TTL = 60 * 60 * 24  # 24 hours
 
+    # Model info for models not yet in litellm's database.
+    # Prices from provider docs; context window from official model cards.
+    _BUNDLED_MODEL_INFO = {
+        "deepseek/deepseek-r1-0528": {
+            "max_tokens": 65536,
+            "max_input_tokens": 163840,
+            "max_output_tokens": 65536,
+            "input_cost_per_token": 4.5e-7,   # $0.45 / 1M
+            "output_cost_per_token": 2.15e-6,  # $2.15 / 1M
+            "litellm_provider": "deepseek",
+            "mode": "chat",
+            "supports_reasoning": True,
+            "supports_system_messages": True,
+        },
+        "openrouter/deepseek/deepseek-r1-0528": {
+            "max_tokens": 65536,
+            "max_input_tokens": 163840,
+            "max_output_tokens": 65536,
+            "input_cost_per_token": 4.5e-7,   # $0.45 / 1M
+            "output_cost_per_token": 2.15e-6,  # $2.15 / 1M
+            "litellm_provider": "openrouter",
+            "mode": "chat",
+            "supports_reasoning": True,
+            "supports_system_messages": True,
+        },
+        "fireworks_ai/accounts/fireworks/models/deepseek-r1-0528": {
+            "max_tokens": 65536,
+            "max_input_tokens": 163840,
+            "max_output_tokens": 65536,
+            "input_cost_per_token": 4.5e-7,
+            "output_cost_per_token": 2.15e-6,
+            "litellm_provider": "fireworks_ai",
+            "mode": "chat",
+            "supports_reasoning": True,
+            "supports_system_messages": True,
+        },
+    }
+
     def __init__(self):
         self.cache_dir = Path.home() / ".aider" / "caches"
         self.cache_file = self.cache_dir / "model_prices_and_context_window.json"
         self.content = None
-        self.local_model_metadata = {}
+        self.local_model_metadata = dict(self._BUNDLED_MODEL_INFO)
         self.verify_ssl = True
         self._cache_loaded = False
 
@@ -479,6 +519,14 @@ class Model(ModelSettings):
             self.use_repo_map = True
             self.reminder = "sys"
             self.examples_as_sys_msg = True
+            return  # <--
+
+        if "deepseek" in model and "r1-0528" in model:
+            self.edit_format = "diff"
+            self.use_repo_map = True
+            self.examples_as_sys_msg = True
+            self.use_temperature = False
+            self.reasoning_tag = "think"
             return  # <--
 
         if "deepseek" in model and ("r1" in model or "reasoning" in model):
@@ -913,6 +961,10 @@ class Model(ModelSettings):
             return
         return "r1" in name or "reasoner" in name
 
+    def is_deepseek_r1_0528(self):
+        name = self.name.lower()
+        return "deepseek" in name and "r1-0528" in name
+
     def is_ollama(self):
         return self.name.startswith("ollama/") or self.name.startswith("ollama_chat/")
 
@@ -1025,7 +1077,7 @@ class Model(ModelSettings):
         from aider.exceptions import LiteLLMExceptions
 
         litellm_ex = LiteLLMExceptions()
-        if "deepseek-reasoner" in self.name:
+        if self.is_deepseek_r1():
             messages = ensure_alternating_roles(messages)
         retry_delay = 0.125
 

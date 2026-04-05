@@ -329,6 +329,22 @@ class TestModels(unittest.TestCase):
         self.assertFalse(model.use_temperature)
         self.assertEqual(model.reasoning_tag, "think")
 
+        # Test deepseek-r1-0528 case
+        model = Model("deepseek/deepseek-r1-0528")
+        self.assertEqual(model.edit_format, "diff")
+        self.assertTrue(model.use_repo_map)
+        self.assertTrue(model.examples_as_sys_msg)
+        self.assertFalse(model.use_temperature)
+        self.assertEqual(model.reasoning_tag, "think")
+
+        # Test provider/deepseek-r1-0528 case
+        model = Model("someprovider/deepseek-r1-0528")
+        self.assertEqual(model.edit_format, "diff")
+        self.assertTrue(model.use_repo_map)
+        self.assertTrue(model.examples_as_sys_msg)
+        self.assertFalse(model.use_temperature)
+        self.assertEqual(model.reasoning_tag, "think")
+
         # Test provider/deepseek-v3 case
         model = Model("anotherprovider/deepseek-v3")
         self.assertEqual(model.edit_format, "diff")
@@ -370,6 +386,37 @@ class TestModels(unittest.TestCase):
         self.assertEqual(model.edit_format, "diff")
         self.assertEqual(model.editor_edit_format, "editor-diff")
         self.assertTrue(model.use_repo_map)
+
+    def test_deepseek_r1_0528_aliases(self):
+        model = Model("r1-0528")
+        self.assertEqual(model.name, "deepseek/deepseek-r1-0528")
+
+        model = Model("r1-0528-deepinfra")
+        self.assertEqual(model.name, "deepinfra/deepseek-ai/DeepSeek-R1-0528")
+
+    def test_deepseek_r1_0528_is_methods(self):
+        model = Model("deepseek/deepseek-r1-0528")
+        self.assertTrue(model.is_deepseek_r1())
+        self.assertTrue(model.is_deepseek_r1_0528())
+
+        model = Model("openrouter/deepseek/deepseek-r1-0528")
+        self.assertTrue(model.is_deepseek_r1())
+        self.assertTrue(model.is_deepseek_r1_0528())
+
+        # Older r1 should match is_deepseek_r1 but not is_deepseek_r1_0528
+        model = Model("deepseek/deepseek-reasoner")
+        self.assertTrue(model.is_deepseek_r1())
+        self.assertFalse(model.is_deepseek_r1_0528())
+
+    def test_deepseek_r1_0528_bundled_model_info(self):
+        manager = ModelInfoManager()
+        info = manager.get_model_from_cached_json_db("deepseek/deepseek-r1-0528")
+        self.assertEqual(info["max_input_tokens"], 163840)
+        self.assertEqual(info["max_output_tokens"], 65536)
+        self.assertTrue(info["supports_reasoning"])
+
+        info = manager.get_model_from_cached_json_db("openrouter/deepseek/deepseek-r1-0528")
+        self.assertEqual(info["max_input_tokens"], 163840)
 
     def test_aider_extra_model_settings(self):
         import tempfile
